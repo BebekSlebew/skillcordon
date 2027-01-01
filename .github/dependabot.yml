@@ -1,0 +1,9 @@
+# Keeps the SHA-pinned actions in ci.yml and action.yml current:
+# each update arrives as a PR with the new SHA and version comment,
+# so a pin never silently rots on an old release.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

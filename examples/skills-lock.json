@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "pdf": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anthropics/skills",
+      "skillPath": "skills/pdf"
+    },
+    "frontend-desing": {
+      "source": "not-anthropics/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/not-anthropics/skills",
+      "skillPath": "skills/frontend-desing"
+    }
+  }
+}

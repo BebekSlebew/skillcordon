@@ -1,0 +1,212 @@
+{
+  "entries": [
+    {
+      "name": "pdf",
+      "publisher": "anthropics",
+      "source": "anthropics/skills",
+      "sourceUrl": "https://github.com/anthropics/skills"
+    },
+    {
+      "name": "docx",
+      "publisher": "anthropics",
+      "source": "anthropics/skills",
+      "sourceUrl": "https://github.com/anthropics/skills"
+    },
+    {
+      "name": "pptx",
+      "publisher": "anthropics",
+      "source": "anthropics/skills",
+      "sourceUrl": "https://github.com/anthropics/skills"
+    },
+    {
+      "name": "xlsx",
+      "publisher": "anthropics",
+      "source": "anthropics/skills",
+      "sourceUrl": "https://github.com/anthropics/skills"
+    },
+    {
+      "name": "skill-creator",
+      "publisher": "anthropics",
+      "source": "anthropics/skills",
+      "sourceUrl": "https://github.com/anthropics/skills"
+    },
+    {
+      "name": "frontend-design",
+      "publisher": "anthropics",
+      "source": "anthropics/skills",
+      "sourceUrl": "https://github.com/anthropics/skills"
+    },
+    {
+      "name": "mcp-builder",
+      "publisher": "anthropics",
+      "source": "anthropics/skills",
+      "sourceUrl": "https://github.com/anthropics/skills"
+    },
+    {
+      "name": "webapp-testing",
+      "publisher": "anthropics",
+      "source": "anthropics/skills",
+      "sourceUrl": "https://github.com/anthropics/skills"
+    },
+    {
+      "name": "claude-api",
+      "publisher": "anthropics",
+      "source": "anthropics/skills",
+      "sourceUrl": "https://github.com/anthropics/skills"
+    },
+    {
+      "name": "grill-me",
+      "publisher": "mattpocock",
+      "source": "mattpocock/skills",
+      "sourceUrl": "https://github.com/mattpocock/skills"
+    },
+    {
+      "name": "grill-with-docs",
+      "publisher": "mattpocock",
+      "source": "mattpocock/skills",
+      "sourceUrl": "https://github.com/mattpocock/skills"
+    },
+    {
+      "name": "diagnosing-bugs",
+      "publisher": "mattpocock",
+      "source": "mattpocock/skills",
+      "sourceUrl": "https://github.com/mattpocock/skills"
+    },
+    {
+      "name": "setup-matt-pocock-skills",
+      "publisher": "mattpocock",
+      "source": "mattpocock/skills",
+      "sourceUrl": "https://github.com/mattpocock/skills"
+    },
+    {
+      "name": "improve-codebase-architecture",
+      "publisher": "mattpocock",
+      "source": "mattpocock/skills",
+      "sourceUrl": "https://github.com/mattpocock/skills"
+    },
+    {
+      "name": "ask-matt",
+      "publisher": "mattpocock",
+      "source": "mattpocock/skills",
+      "sourceUrl": "https://github.com/mattpocock/skills"
+    },
+    {
+      "name": "using-superpowers",
+      "publisher": "obra",
+      "source": "obra/superpowers",
+      "sourceUrl": "https://github.com/obra/superpowers"
+    },
+    {
+      "name": "brainstorming",
+      "publisher": "obra",
+      "source": "obra/superpowers",
+      "sourceUrl": "https://github.com/obra/superpowers"
+    },
+    {
+      "name": "writing-plans",
+      "publisher": "obra",
+      "source": "obra/superpowers",
+      "sourceUrl": "https://github.com/obra/superpowers"
+    },
+    {
+      "name": "executing-plans",
+      "publisher": "obra",
+      "source": "obra/superpowers",
+      "sourceUrl": "https://github.com/obra/superpowers"
+    },
+    {
+      "name": "test-driven-development",
+      "publisher": "obra",
+      "source": "obra/superpowers",
+      "sourceUrl": "https://github.com/obra/superpowers"
+    },
+    {
+      "name": "systematic-debugging",
+      "publisher": "obra",
+      "source": "obra/superpowers",
+      "sourceUrl": "https://github.com/obra/superpowers"
+    },
+    {
+      "name": "subagent-driven-development",
+      "publisher": "obra",
+      "source": "obra/superpowers",
+      "sourceUrl": "https://github.com/obra/superpowers"
+    },
+    {
+      "name": "using-git-worktrees",
+      "publisher": "obra",
+      "source": "obra/superpowers",
+      "sourceUrl": "https://github.com/obra/superpowers"
+    },
+    {
+      "name": "writing-skills",
+      "publisher": "obra",
+      "source": "obra/superpowers",
+      "sourceUrl": "https://github.com/obra/superpowers"
+    },
+    {
+      "aliases": [
+        "react-best-practices"
+      ],
+      "name": "vercel-react-best-practices",
+      "publisher": "vercel-labs",
+      "source": "vercel-labs/agent-skills",
+      "sourceUrl": "https://github.com/vercel-labs/agent-skills"
+    },
+    {
+      "aliases": [
+        "composition-patterns"
+      ],
+      "name": "vercel-composition-patterns",
+      "publisher": "vercel-labs",
+      "source": "vercel-labs/agent-skills",
+      "sourceUrl": "https://github.com/vercel-labs/agent-skills"
+    },
+    {
+      "aliases": [
+        "react-native-guidelines"
+      ],
+      "name": "vercel-react-native-skills",
+      "publisher": "vercel-labs",
+      "source": "vercel-labs/agent-skills",
+      "sourceUrl": "https://github.com/vercel-labs/agent-skills"
+    },
+    {
+      "name": "web-design-guidelines",
+      "publisher": "vercel-labs",
+      "source": "vercel-labs/agent-skills",
+      "sourceUrl": "https://github.com/vercel-labs/agent-skills"
+    },
+    {
+      "name": "writing-guidelines",
+      "publisher": "vercel-labs",
+      "source": "vercel-labs/agent-skills",
+      "sourceUrl": "https://github.com/vercel-labs/agent-skills"
+    },
+    {
+      "name": "deploy-to-vercel",
+      "publisher": "vercel-labs",
+      "source": "vercel-labs/agent-skills",
+      "sourceUrl": "https://github.com/vercel-labs/agent-skills"
+    },
+    {
+      "name": "vercel-optimize",
+      "publisher": "vercel-labs",
+      "source": "vercel-labs/agent-skills",
+      "sourceUrl": "https://github.com/vercel-labs/agent-skills"
+    },
+    {
+      "name": "vercel-cli-with-tokens",
+      "publisher": "vercel-labs",
+      "source": "vercel-labs/agent-skills",
+      "sourceUrl": "https://github.com/vercel-labs/agent-skills"
+    },
+    {
+      "name": "find-skills",
+      "publisher": "vercel-labs",
+      "source": "vercel-labs/skills",
+      "sourceUrl": "https://github.com/vercel-labs/skills"
+    }
+  ],
+  "note": "Well-known skills and the publisher that actually ships them. Every entry was checked against the publisher's own repository listing on 2027-01-01; sourceUrl points at that repository. Additions need the same check - if you cannot verify an entry, leave it out."
+}

@@ -1,0 +1,208 @@
+name: skillcordon audit
+description: >-
+  Audit installed AI agent skills for provenance and drift, and write the
+  result to the job summary. Verdicts are verified, unverified, changed,
+  or suspicious; the audit never claims a skill is harmless.
+author: skillcordon contributors
+
+# The package is not published yet, so this action builds the CLI from
+# the action checkout itself (GITHUB_ACTION_PATH) instead of fetching
+# anything from npm. That keeps `uses: ./` in this repo and
+# `uses: BebekSlebew/skillcordon@<ref>` from another repo working the
+# same way. The package is not on npm yet, so nothing here assumes
+# `npx skillcordon` resolves; see docs/github-action.md.
+
+inputs:
+  path:
+    description: >-
+      Skills directory to audit (the CLI's --path). Leave empty to audit
+      the agent locations under `home` plus project-local skills in the
+      working directory. Must be a single line (no CR/LF).
+    required: false
+    default: ""
+  home:
+    description: >-
+      Home directory to look under (the CLI's --home). Leave empty for
+      the runner's home directory. Must be a single line (no CR/LF).
+    required: false
+    default: ""
+  args:
+    description: >-
+      Extra arguments for `skillcordon audit`, split on whitespace on a
+      single line (no shell quoting or expansion; CR/LF is rejected
+      rather than silently truncating everything after it). --json is
+      always passed; --sarif, --help, and --version are rejected here
+      because the summary is built from the JSON report and a help or
+      version printout is not an audit. --path/--home given here come
+      after the inputs above, so they win if both are set.
+    required: false
+    default: ""
+  fail-on-findings:
+    description: >-
+      Fail the step when the audit reports findings (CLI exit code 1).
+      Set to "false" to report without failing. Audit errors (exit
+      code 2) always fail.
+    required: false
+    default: "true"
+  node-version:
+    description: Node.js version used to build and run the CLI.
+    required: false
+    default: "20"
+
+outputs:
+  findings:
+    description: Number of findings in the audit report (empty if the audit errored).
+    value: ${{ steps.audit.outputs.findings }}
+  exit-code:
+    description: "CLI exit code: 0 clean, 1 findings, 2 error."
+    value: ${{ steps.audit.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      # Pinned by commit SHA, not the mutable v4 tag; the comment is
+      # the release the SHA names, for humans and Dependabot.
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Build skillcordon from the action checkout
+      shell: bash
+      run: |
+        set -euo pipefail
+        cd "$GITHUB_ACTION_PATH"
+        npm ci --ignore-scripts --no-audit --no-fund
+        npm run build
+
+    - name: Audit skills
+      id: audit
+      shell: bash
+      # Inputs go through the environment, never interpolated into the
+      # script text, so a value containing shell syntax stays a value.
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_HOME: ${{ inputs.home }}
+        INPUT_ARGS: ${{ inputs.args }}
+        INPUT_FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
+      run: |
+        set -uo pipefail
+
+        # Error messages are static text. Echoing a raw input value
+        # into ::error:: would let a value containing CR/LF smuggle
+        # its own workflow commands (::set-output, ::add-mask, ...)
+        # into the log on the following line.
+        fail() {
+          echo "::error::$1"
+          exit 2
+        }
+
+        case "$INPUT_FAIL_ON_FINDINGS" in
+          true|false) ;;
+          *) fail 'fail-on-findings must be "true" or "false".' ;;
+        esac
+
+        # A newline in path/home is never a real directory, and in
+        # args it would silently drop every argument after the first
+        # line (read stops there). Reject all three up front.
+        for value in "$INPUT_PATH" "$INPUT_HOME" "$INPUT_ARGS"; do
+          case "$value" in
+            *$'\n'*|*$'\r'*)
+              fail "path, home, and args inputs must be single-line (no CR/LF)."
+              ;;
+          esac
+        done
+
+        # The declared outputs can only be written through
+        # GITHUB_OUTPUT; without it they would silently stay empty.
+        if [ -z "${GITHUB_OUTPUT:-}" ]; then
+          fail "GITHUB_OUTPUT is not set; cannot write the action outputs."
+        fi
+
+        report="${RUNNER_TEMP:-/tmp}/skillcordon-audit.json"
+        summary="${RUNNER_TEMP:-/tmp}/skillcordon-summary.md"
+        cli_stderr="${RUNNER_TEMP:-/tmp}/skillcordon-audit.stderr"
+        summary_stderr="${RUNNER_TEMP:-/tmp}/skillcordon-summary.stderr"
+
+        cli_args=(audit --json)
+        if [ -n "$INPUT_PATH" ]; then
+          cli_args+=(--path "$INPUT_PATH")
+        fi
+        if [ -n "$INPUT_HOME" ]; then
+          cli_args+=(--home "$INPUT_HOME")
+        fi
+        case "$INPUT_ARGS" in
+          *[![:space:]]*)
+            # Whitespace split only. No eval, so metacharacters in the
+            # input are passed to the CLI as plain arguments.
+            read -r -a extra_args <<< "$INPUT_ARGS"
+            for arg in "${extra_args[@]}"; do
+              case "$arg" in
+                --help|--help=*|-h|--version|--version=*|-v|--sarif|--sarif=*)
+                  fail "args must not contain --help, --version, or --sarif; the summary is built from the JSON audit report."
+                  ;;
+              esac
+            done
+            cli_args+=("${extra_args[@]}")
+            ;;
+        esac
+
+        # Create the report file first so a redirect failure is an
+        # honest exit 2 here, not a fake "findings" exit 1 from bash.
+        : > "$report" || fail "could not create the audit report file."
+        : > "$cli_stderr" || fail "could not create the audit error file."
+        # Stderr is captured, never sent to the log raw. Error
+        # messages can carry skill-controlled text (a name out of a
+        # lockfile beside the audited tree, say), and a newline in it
+        # followed by "::stop-commands::..." would land at the start
+        # of a log line as a forged workflow command. The log script
+        # re-emits it prefixed and stripped of control characters.
+        node "$GITHUB_ACTION_PATH/dist/src/cli.js" "${cli_args[@]}" \
+          > "$report" 2> "$cli_stderr"
+        code=$?
+
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT" \
+          || fail "could not write the exit-code output."
+        node "$GITHUB_ACTION_PATH/scripts/action-log.js" "$cli_stderr" \
+          || fail "could not print the audit error output."
+
+        # The summary script also appends findings=<n> to GITHUB_OUTPUT.
+        # Its failure (no valid report behind a 0/1 audit, or an output
+        # it could not write) fails the step: a missing summary must
+        # not read as a clean audit.
+        : > "$summary" || fail "could not create the summary file."
+        : > "$summary_stderr" || fail "could not create the summary error file."
+        SKILLCORDON_EXIT_CODE="$code" \
+          node "$GITHUB_ACTION_PATH/scripts/action-summary.js" "$report" \
+          > "$summary" 2> "$summary_stderr"
+        summary_code=$?
+        # Same rule as the CLI's stderr: captured and re-emitted
+        # prefixed, never raw. Its messages are ours, but a parse
+        # error can quote the report it choked on.
+        node "$GITHUB_ACTION_PATH/scripts/action-log.js" "$summary_stderr" \
+          || fail "could not print the summary error output."
+        # Printing the summary is safe: the script flattens every
+        # skill-controlled string onto lines it prefixes itself, so
+        # nothing untrusted can start a line with a workflow command.
+        cat "$summary" || fail "could not print the audit summary."
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          cat "$summary" >> "$GITHUB_STEP_SUMMARY" \
+            || fail "could not append to the job summary."
+        fi
+        if [ "$summary_code" -ne 0 ]; then
+          fail "could not build the audit summary (see the log above)."
+        fi
+
+        if [ "$code" -eq 2 ]; then
+          echo "::error::skillcordon audit failed to run (exit code 2); see the log above."
+          exit 2
+        fi
+        if [ "$code" -eq 1 ] && [ "$INPUT_FAIL_ON_FINDINGS" = "true" ]; then
+          echo "::error::skillcordon audit reported findings; see the job summary."
+          exit 1
+        fi
+        if [ "$code" -ne 0 ] && [ "$code" -ne 1 ]; then
+          echo "::error::skillcordon audit exited with an unexpected code."
+          exit "$code"
+        fi
+        exit 0

@@ -1,0 +1,26 @@
+{
+  "name": "skillcordon",
+  "version": "0.1.0",
+  "description": "Audit installed AI agent skills for provenance and integrity",
+  "private": true,
+  "license": "MIT",
+  "bin": {
+    "skillcordon": "dist/src/cli.js"
+  },
+  "files": [
+    "dist/src"
+  ],
+  "scripts": {
+    "build": "node scripts/clean-dist.js && tsc",
+    "check": "npm run build && node scripts/run-tests.js",
+    "cold-start": "node scripts/cold-start-check.js",
+    "prepack": "npm run build"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
