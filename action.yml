@@ -1,9 +1,9 @@
 name: skillcordon audit
-description: >-
-  Audit installed AI agent skills for provenance and drift, and write the
-  result to the job summary. Verdicts are verified, unverified, changed,
-  or suspicious; the audit never claims a skill is harmless.
+description: Audit installed AI agent skills for provenance, typosquats, and lockfile drift.
 author: skillcordon contributors
+branding:
+  icon: shield
+  color: blue
 
 # The package is not published yet, so this action builds the CLI from
 # the action checkout itself (GITHUB_ACTION_PATH) instead of fetching
