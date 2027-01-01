@@ -57,6 +57,43 @@ test("discovers skills across agent locations with frontmatter", () => {
   assert.equal(skills.find((s) => s.name === "bare")?.description, undefined);
 });
 
+test("discovers Antigravity and Gemini CLI skill locations", () => {
+  const home = fakeHome();
+  writeSkill(
+    path.join(home, ".gemini", "config", "skills", "agy-skill"),
+    "name: agy-skill\ndescription: Antigravity personal skill",
+  );
+  writeSkill(
+    path.join(home, ".gemini", "skills", "gem-skill"),
+    "name: gem-skill\ndescription: Gemini CLI user skill",
+  );
+  const project = fakeHome();
+  writeSkill(
+    path.join(project, ".gemini", "skills", "proj-gem"),
+    "name: proj-gem\ndescription: Gemini CLI workspace skill",
+  );
+  writeSkill(
+    path.join(project, ".agent", "skills", "legacy-agy"),
+    "name: legacy-agy\ndescription: Antigravity legacy workspace skill",
+  );
+  writeSkill(
+    path.join(project, ".github", "skills", "copilot-proj"),
+    "name: copilot-proj\ndescription: Copilot project skill",
+  );
+
+  const skills = discoverSkills({ home, projectDir: project });
+  assert.deepEqual(
+    skills.map((s) => [s.name, s.agents]),
+    [
+      ["agy-skill", ["antigravity"]],
+      ["copilot-proj", ["copilot", "project"]],
+      ["gem-skill", ["gemini-cli"]],
+      ["legacy-agy", ["antigravity", "project"]],
+      ["proj-gem", ["gemini-cli", "project"]],
+    ],
+  );
+});
+
 test("symlinked skill is deduped by realpath and merges agents", () => {
   const home = fakeHome();
   const real = writeSkill(

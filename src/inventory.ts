@@ -49,11 +49,25 @@ export function skillLocations(home: string, projectDir?: string): SkillLocation
     { agent: "cursor", dir: join(home, ".cursor", "skills"), project: false },
     { agent: "copilot", dir: join(home, ".copilot", "skills"), project: false },
     { agent: "opencode", dir: join(home, ".config", "opencode", "skills"), project: false },
+    // Antigravity personal skills (antigravity.google/docs/skills);
+    // the CLI additionally reads its own folder and ~/.gemini/skills.
+    { agent: "antigravity", dir: join(home, ".gemini", "config", "skills"), project: false },
+    { agent: "antigravity", dir: join(home, ".gemini", "antigravity-cli", "skills"), project: false },
+    // Gemini CLI user skills (geminicli.com/docs/cli/skills); the
+    // ~/.agents/skills alias above is shared with Codex/Antigravity.
+    { agent: "gemini-cli", dir: join(home, ".gemini", "skills"), project: false },
   ];
   if (projectDir !== undefined) {
     locations.push(
       { agent: "claude-code", dir: join(projectDir, ".claude", "skills"), project: true },
       { agent: "agents", dir: join(projectDir, ".agents", "skills"), project: true },
+      { agent: "cursor", dir: join(projectDir, ".cursor", "skills"), project: true },
+      { agent: "copilot", dir: join(projectDir, ".github", "skills"), project: true },
+      { agent: "opencode", dir: join(projectDir, ".opencode", "skills"), project: true },
+      { agent: "gemini-cli", dir: join(projectDir, ".gemini", "skills"), project: true },
+      // Antigravity's legacy workspace folder; current docs use
+      // .agents/skills (above).
+      { agent: "antigravity", dir: join(projectDir, ".agent", "skills"), project: true },
     );
   }
   return locations;
@@ -65,6 +79,8 @@ const AGENT_ORDER: AgentId[] = [
   "cursor",
   "copilot",
   "opencode",
+  "antigravity",
+  "gemini-cli",
   "agents",
   "project",
   "unknown",

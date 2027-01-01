@@ -77,6 +77,89 @@ node dist/src/cli.js audit
 `npm link` also works if you want `skillcordon` on your PATH. There are
 no runtime dependencies; TypeScript is only needed to build.
 
+## Quickstart for your harness
+
+You do not install skillcordon *into* your agent. It is a plain CLI
+that reads the skill folders your agent already uses, so setup is the
+same everywhere: build it once (above), then run one audit. What
+differs per harness is only where your skills live — and skillcordon
+already knows those paths, so a bare `audit` covers all of them.
+
+**Claude Code** — skills in `~/.claude/skills` (global) and
+`.claude/skills` (per project):
+
+```bash
+node dist/src/cli.js audit          # every harness on this machine
+node dist/src/cli.js audit --path ~/.claude/skills   # just Claude Code
+```
+
+**Codex** — skills in `~/.agents/skills` and `~/.codex/skills`
+(global), `.agents/skills` (per project):
+
+```bash
+node dist/src/cli.js audit --path ~/.agents/skills
+```
+
+**Cursor** — skills in `~/.cursor/skills`, plus the shared
+`~/.agents/skills` the `skills` CLI symlinks in:
+
+```bash
+node dist/src/cli.js audit --path ~/.cursor/skills
+```
+
+**Copilot** — skills in `~/.copilot/skills`:
+
+```bash
+node dist/src/cli.js audit --path ~/.copilot/skills
+```
+
+**OpenCode** — skills in `~/.config/opencode/skills` (global) and
+`.opencode/skills` (per project); it also reads the Claude Code and
+shared `.agents/skills` folders:
+
+```bash
+node dist/src/cli.js audit --path ~/.config/opencode/skills
+```
+
+**Antigravity** — personal skills in `~/.gemini/config/skills`,
+workspace skills in `.agents/skills` (legacy `.agent/skills` still
+works); the CLI also reads `~/.gemini/antigravity-cli/skills` and
+`~/.gemini/skills`:
+
+```bash
+node dist/src/cli.js audit --path ~/.gemini/config/skills
+```
+
+**Gemini CLI** — user skills in `~/.gemini/skills`, workspace skills
+in `.gemini/skills` (both also honour the shared `.agents/skills`
+alias). Installed with `gemini skills install`? Same folders:
+
+```bash
+node dist/src/cli.js audit --path ~/.gemini/skills
+```
+
+Installed skills with the `skills` CLI (`npx skills add ...`)? Then
+one real copy sits in `.agents/skills` and the rest are symlinks.
+skillcordon dedupes those and reads the install records
+(`skills-lock.json`, `~/.agents/.skill-lock.json`) to check each
+skill against its declared publisher — that is where the
+`verified` / lookalike verdicts come from.
+
+First run worth doing, whichever harness you use:
+
+```bash
+node dist/src/cli.js audit     # see what you actually have
+node dist/src/cli.js lock      # record hashes of what you approve
+node dist/src/cli.js verify    # later: catch anything that changed
+```
+
+Anything `suspicious`? `quarantine` shows what it would move aside
+(dry run); add `--apply` to actually move it, `restore` to undo.
+
+In CI, skip the clone: the repo is a GitHub Action. See
+[docs/github-action.md](docs/github-action.md), or find
+"skillcordon audit" in the GitHub Marketplace.
+
 ## Commands
 
 ```
@@ -135,9 +218,11 @@ Restore exits 1 when there is no quarantine to restore. That makes
 
 - Claude Code: `~/.claude/skills`, project `.claude/skills`
 - Codex: `~/.agents/skills`, project `.agents/skills`, `~/.codex/skills`
-- Cursor: `~/.cursor/skills`, `~/.agents/skills`
-- Copilot: `~/.copilot/skills`
-- OpenCode: `~/.config/opencode/skills`
+- Cursor: `~/.cursor/skills`, project `.cursor/skills`, `~/.agents/skills`
+- Copilot: `~/.copilot/skills`, project `.github/skills`
+- OpenCode: `~/.config/opencode/skills`, project `.opencode/skills`
+- Antigravity: `~/.gemini/config/skills`, `~/.gemini/antigravity-cli/skills`, project `.agents/skills` and legacy `.agent/skills`
+- Gemini CLI: `~/.gemini/skills`, project `.gemini/skills`, `~/.agents/skills`
 
 The `skills` CLI keeps one real copy in `.agents/skills` and symlinks
 it into each agent's folder, so the same skill often shows up three or

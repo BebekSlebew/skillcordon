@@ -7,6 +7,8 @@ export type AgentId =
   | "cursor"
   | "copilot"
   | "opencode"
+  | "antigravity"
+  | "gemini-cli"
   | "agents"
   | "project"
   | "unknown";
