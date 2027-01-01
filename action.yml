@@ -157,9 +157,11 @@ runs:
         # followed by "::stop-commands::..." would land at the start
         # of a log line as a forged workflow command. The log script
         # re-emits it prefixed and stripped of control characters.
+        # The runner shell runs with -e, so a findings exit (1) must
+        # not kill the step before the outputs are written.
+        code=0
         node "$GITHUB_ACTION_PATH/dist/src/cli.js" "${cli_args[@]}" \
-          > "$report" 2> "$cli_stderr"
-        code=$?
+          > "$report" 2> "$cli_stderr" || code=$?
 
         echo "exit-code=$code" >> "$GITHUB_OUTPUT" \
           || fail "could not write the exit-code output."
@@ -172,10 +174,10 @@ runs:
         # not read as a clean audit.
         : > "$summary" || fail "could not create the summary file."
         : > "$summary_stderr" || fail "could not create the summary error file."
+        summary_code=0
         SKILLCORDON_EXIT_CODE="$code" \
           node "$GITHUB_ACTION_PATH/scripts/action-summary.js" "$report" \
-          > "$summary" 2> "$summary_stderr"
-        summary_code=$?
+          > "$summary" 2> "$summary_stderr" || summary_code=$?
         # Same rule as the CLI's stderr: captured and re-emitted
         # prefixed, never raw. Its messages are ours, but a parse
         # error can quote the report it choked on.

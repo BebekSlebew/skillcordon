@@ -413,6 +413,20 @@ export function moveDir(
     dereference: false,
     verbatimSymlinks: true,
   });
+  // cpSync does not reliably carry directory modes across Node
+  // versions (22 widens 0o750 to the umask default), so reapply the
+  // source modes explicitly before removing the original.
+  const applyModes = (src: string, dst: string): void => {
+    const stat = fs.lstatSync(src);
+    if (stat.isSymbolicLink()) return;
+    if (stat.isDirectory()) {
+      for (const name of fs.readdirSync(src)) {
+        applyModes(path.join(src, name), path.join(dst, name));
+      }
+    }
+    fs.chmodSync(dst, stat.mode & 0o7777);
+  };
+  applyModes(from, to);
   fs.rmSync(from, { recursive: true });
 }
 
